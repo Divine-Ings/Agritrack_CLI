@@ -138,3 +138,36 @@ class CropBatch:
 
     def delete(self, db):
         db.execute("DELETE FROM crop_batches WHERE batch_id = %s", (self.batch_id,))
+
+    @staticmethod
+    def get_by_id(db, batch_id):
+        row = db.query_one(BATCH_SQL + " WHERE b.batch_id = %s", (batch_id,))
+        if row is None:
+            return None
+        return CropBatch.from_row(row)
+
+    @staticmethod
+    def get_in_storage(db):
+        sql = BATCH_SQL + """
+            WHERE b.status = 'in_storage'
+            ORDER BY (b.shelf_life_days - (CURRENT_DATE - b.received_on)), b.batch_id
+        """
+        return CropBatch.rows_to_batches(db.query(sql))
+
+    @staticmethod
+    def get_all(db):
+        sql = BATCH_SQL + """
+            ORDER BY (b.shelf_life_days - (CURRENT_DATE - b.received_on)), b.batch_id
+        """
+        return CropBatch.rows_to_batches(db.query(sql))
+
+    @staticmethod
+    def search(db, kind, text):
+        pattern = "%" + text + "%"
+        if kind == "farmer":
+            sql = BATCH_SQL + " WHERE f.full_name ILIKE %s"
+        else:
+            sql = BATCH_SQL + " WHERE b.crop_name ILIKE %s"
+        sql = sql + " ORDER BY (b.shelf_life_days - (CURRENT_DATE - b.received_on)), b.batch_id"
+        return CropBatch.rows_to_batches(db.query(sql, (pattern,)))
+    
