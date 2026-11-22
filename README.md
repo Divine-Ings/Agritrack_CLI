@@ -42,5 +42,3 @@ fair price per kg = (base cost + transport per kg) x (1 + margin / 100)
 ```
 
 Days left are calculated in the `SELECT` at the top of `crop.py`. The formula is `PriceQuote.calculate` in `price.py`.
-
-How the group chose this solution, and the order to push each file, is in [docs/SOLUTION.md](docs/SOLUTION.md).
