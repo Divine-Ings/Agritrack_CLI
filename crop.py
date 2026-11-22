@@ -77,3 +77,64 @@ class CropBatch:
         for row in rows:
             batches.append(CropBatch.from_row(row))
         return batches
+
+    def save(self, db, user_id):
+        """Insert a new delivery and keep the new id on this object."""
+        row = db.execute_return(
+            """
+            INSERT INTO crop_batches (
+                farmer_id, crop_name, weight_kg, storage_bin,
+                shelf_life_days, received_on, recorded_by
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            RETURNING batch_id
+            """,
+            (
+                self.farmer_id,
+                self.crop_name,
+                self.weight_kg,
+                self.storage_bin,
+                self.shelf_life_days,
+                self.received_on,
+                user_id,
+            ),
+        )
+        self.batch_id = row[0]
+
+    def update_weight(self, db, weight_kg):
+        self.weight_kg = float(weight_kg)
+        db.execute(
+            "UPDATE crop_batches SET weight_kg = %s WHERE batch_id = %s",
+            (self.weight_kg, self.batch_id),
+        )
+
+    def update_bin(self, db, storage_bin):
+        self.storage_bin = storage_bin
+        db.execute(
+            "UPDATE crop_batches SET storage_bin = %s WHERE batch_id = %s",
+            (self.storage_bin, self.batch_id),
+        )
+
+    def update_shelf_life(self, db, shelf_life_days):
+        self.shelf_life_days = shelf_life_days
+        db.execute(
+            "UPDATE crop_batches SET shelf_life_days = %s WHERE batch_id = %s",
+            (self.shelf_life_days, self.batch_id),
+        )
+
+    def update_status(self, db, status):
+        self.status = status
+        db.execute(
+            "UPDATE crop_batches SET status = %s WHERE batch_id = %s",
+            (self.status, self.batch_id),
+        )
+
+    def update_received(self, db, received_on):
+        self.received_on = received_on
+        db.execute(
+            "UPDATE crop_batches SET received_on = %s WHERE batch_id = %s",
+            (self.received_on, self.batch_id),
+        )
+
+    def delete(self, db):
+        db.execute("DELETE FROM crop_batches WHERE batch_id = %s", (self.batch_id,))
