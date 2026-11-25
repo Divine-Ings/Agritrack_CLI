@@ -1,7 +1,3 @@
-# Owner: Regis Ndizihiwe (@rrexxxxxxxxx)
-# CropPrice is the admin base price. PriceQuote does the fair-price math.
-
-
 class CropPrice:
     """Base cost per kilogram for one crop. Only an admin should save this."""
 

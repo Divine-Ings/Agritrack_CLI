@@ -7,12 +7,13 @@ except ImportError:
     print("Install the database library first: pip install -r requirements.txt")
     raise SystemExit(1)
 
-from user import hash_password
+from models.user import hash_password
 
 
 def load_env():
-    """Read .env if the group created one. Skip it if the file is missing."""
-    folder = os.path.dirname(os.path.abspath(__file__))
+    """Read .env from the project folder. Skip it if the file is missing."""
+    # models/ is inside the project, so go one folder up to find .env
+    folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     path = os.path.join(folder, ".env")
     if not os.path.exists(path):
         return
@@ -267,7 +268,7 @@ class Database:
 
 
 if __name__ == "__main__":
-    # Presentation morning: python database.py
+    # Presentation morning: python -m models.database
     # This deletes the rows and loads the sample again, so the warning is 2 days.
     typed = input("Type RESET to delete AgriTrack data and load the sample again: ").strip()
     if typed != "RESET":

@@ -15,6 +15,8 @@ BATCH_SQL = """
     JOIN farmers AS f ON f.farmer_id = b.farmer_id
     LEFT JOIN users AS u ON u.user_id = b.recorded_by
 """
+
+
 class CropBatch:
     """One stored delivery of grain."""
 
@@ -170,4 +172,3 @@ class CropBatch:
             sql = BATCH_SQL + " WHERE b.crop_name ILIKE %s"
         sql = sql + " ORDER BY (b.shelf_life_days - (CURRENT_DATE - b.received_on)), b.batch_id"
         return CropBatch.rows_to_batches(db.query(sql, (pattern,)))
-    

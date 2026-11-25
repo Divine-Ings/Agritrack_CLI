@@ -1,4 +1,3 @@
-
 class Farmer:
     """A farmer who brings grains to the cooperative."""
 
@@ -17,7 +16,7 @@ class Farmer:
         return Farmer(row[0], row[1], row[2], row[3], row[4])
 
     def save(self, db):
-        """Insert the farmer, or update the row if we already have an id ."""
+        """Insert the farmer, or update the row if we already have an id."""
         if self.farmer_id is None:
             row = db.execute_return(
                 """
